@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>FitPULS · Premium Suite</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #EBEEF2;
+            color: #1A1E2C;
+            padding: 20px 16px 90px;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Тёмная тема */
+        body.dark {
+            background: #12161F;
+            color: #F0F2F5;
+        }
+
+        body.dark .glass-card,
+        body.dark .stat-card,
+        body.dark .achievement-card,
+        body.dark .challenge-card,
+        body.dark .workout-row,
+        body.dark .exercise-item,
+        body.dark .chat-bubble {
+            background: rgba(25, 30, 45, 0.8);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+
+        body.dark .btn-gold {
+            background: linear-gradient(95deg, #C9A82E, #EBC55A);
+            color: #12161F;
+        }
+
+        body.gold {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+        }
+
+        body.gold .glass-card {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(16px);
+            border: 1px solid #D4AF37;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes premiumGlow {
+            0%, 100% { box-shadow: 0 0 5px rgba(212, 175, 55, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.6); }
+        }
+
+        .glass-card, .stat-card, .workout-row {
+            animation: fadeIn 0.4s ease;
+        }
+
+        .gold-text {
+            background: linear-gradient(135deg, #C9A82E, #EBC55A);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            border-radius: 36px;
+            border: 1px solid rgba(200, 180, 70, 0.25);
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .glass-card:active {
+            transform: scale(0.98);
+        }
+
+        .btn-gold {
+            background: linear-gradient(95deg, #C9A82E, #EBC55A);
+            border: none;
+            border-radius: 60px;
+            padding: 16px;
+            font-weight: 800;
+            font-size: 16px;
+            color: #12161F;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-gold::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .btn-gold:active::after {
+            width: 200px;
+            height: 200px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 18px;
+            border: 1px solid rgba(200, 180, 70, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:active {
+            transform: scale(0.97);
+        }
+
+        .big-value {
+            font-size: 32px;
+            font-weight: 800;
+            margin-top: 8px;
+            color: #C9A82E;
+        }
+
+        .xp-bar {
+            height: 10px;
+            background: #e0e4ea;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #C9A82E, #EBC55A);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 16px;
+            right: 16px;
+            background: rgba(245, 247, 250, 0.94);
+            backdrop-filter: blur(24px);
+            border-radius: 60px;
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 16px;
+            border: 1px solid rgba(200, 180, 70, 0.3);
+            z-index: 100;
+        }
+
+        body.dark .bottom-nav {
+            background: rgba(20, 25, 40, 0.94);
+        }
+
+        .nav-item {
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 50px;
+            cursor: pointer;
+            color: #6e6f7a;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            background: #C9A82E;
+            color: #12161F;
+        }
+
+        body.dark .nav-item.active {
+            background: #C9A82E;
+            color: #12161F;
+        }
+
+        .workout-row {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 18px;
+            margin-bottom: 14px;
+            border-left: 4px solid #C9A82E;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .workout-row:active {
+            transform: scale(0.98);
+        }
+
+        .exercise-item {
+            background: rgba(255, 255, 255, 0.55);
+            border-radius: 24px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .schedule-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 20px;
+            right: 20px;
+            background: #1A1E2C;
+            color: white;
+            padding: 14px 20px;
+            border-radius: 60px;
+            text-align: center;
+            z-index: 200;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .premium-star {
+            display: inline-block;
+            transition: transform 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+        .premium-star:active {
+            transform: scale(1.2);
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .theme-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 30px;
+            background: rgba(255,255,255,0.5);
+            text-align: center;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .theme-btn.active {
+            background: #C9A82E;
+            color: white;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .progress-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: conic-gradient(#C9A82E 0deg, #e0e4ea 0deg);
+            display: inline-block;
+        }
+
+        .notification-badge {
+            background: #C9A82E;
+            color: #12161F;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+<div class="bottom-nav">
+    <div class="nav-item" data-page="main"><span class="premium-star">🏠</span> Главная</div>
+    <div class="nav-item" data-page="workouts"><span class="premium-star">💪</span> Тренировки</div>
+    <div class="nav-item" data-page="food"><span class="premium-star">📸</span> ИИ еда</div>
+    <div class="nav-item" data-page="nutrition"><span class="premium-star">🥗</span> AI Шеф</div>
+    <div class="nav-item" data-page="profile"><span class="premium-star">👤</span> Профиль</div>
+</div>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    if(tg) { tg.expand(); tg.ready(); }
+
+    // ========== ПРЕМИУМ ДАННЫЕ ==========
+    let lang = 'ru';
+    let theme = localStorage.getItem('theme') || 'light';
+    let schedule = JSON.parse(localStorage.getItem('schedule')) || {
+        mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false
+    };
+    
+    let user = {
+        name: tg?.initDataUnsafe?.user?.first_name || 'Elite',
+        level: 12,
+        xp: 4850,
+        nextLevelXp: 6000,
+        streak: 27,
+        premium: true,
+        bodyFat: 18,
+        muscleMass: 41,
+        caloriesToday: 1840,
+        waterToday: 2.4,
+        sleepHours: 7.8,
+        balance: 1490,
+        weight: 70,
+        height: 175,
+        goal: 'lose'
+    };
+    
+    let stats = {
+        totalWorkouts: 48,
+        totalMins: 860,
+        weekProgress: [42, 58, 73, 89, 94, 100, 78]
+    };
+    
+    let achievements = [
+        { name: "🏆 Первая тренировка", completed: true, progress: 100 },
+        { name: "⚡ 1000 XP", completed: true, progress: 100 },
+        { name: "🔥 Серия 7 дней", completed: false, progress: 70 },
+        { name: "💪 10 силовых", completed: false, progress: 40 },
+        { name: "🌟 Уровень 15", completed: false, progress: 60 }
+    ];
+
+    const workoutPlans = {
+        cardio: { title: "Кардио", easy: Array(20).fill().map((_,i)=>({name:`🔥 Прыжки звёздочка ${i+1}`, reps:"30 сек"})), medium: Array(20).fill().map((_,i)=>({name:`⚡ Берпи ${i+1}`, reps:"12 раз"})), hard: Array(20).fill().map((_,i)=>({name:`💨 Спринт ${i+1}`, reps:"40 сек"})) },
+        strength: { title: "Силовая", easy: Array(20).fill().map((_,i)=>({name:`🏋️ Присед ${i+1}`, reps:"15 раз"})), medium: Array(20).fill().map((_,i)=>({name:`💪 Отжимания ${i+1}`, reps:"12 раз"})), hard: Array(20).fill().map((_,i)=>({name:`🔥 Плие ${i+1}`, reps:"20 раз"})) },
+        yoga: { title: "Йога", easy: Array(20).fill().map((_,i)=>({name:`🧘 Собака вниз ${i+1}`, reps:"30 сек"})), medium: Array(20).fill().map((_,i)=>({name:`🌀 Воин II ${i+1}`, reps:"40 сек"})), hard: Array(20).fill().map((_,i)=>({name:`🦚 Павлин ${i+1}`, reps:"25 сек"})) },
+        fullbody: { title: "Фулл боди", easy: Array(20).fill().map((_,i)=>({name:`📌 Планка ${i+1}`, reps:"25 сек"})), medium: Array(20).fill().map((_,i)=>({name:`💥 Бёрпи ${i+1}`, reps:"12 раз"})), hard: Array(20).fill().map((_,i)=>({name:`🚀 Выпрыгивания ${i+1}`, reps:"15 раз"})) },
+        hiit: { title: "HIIT", easy: Array(20).fill().map((_,i)=>({name:`🌟 Джампинг джек ${i+1}`, reps:"30 сек"})), medium: Array(20).fill().map((_,i)=>({name:`⛰️ Скалолаз ${i+1}`, reps:"30 сек"})), hard: Array(20).fill().map((_,i)=>({name:`⚡ Берпи+отжим ${i+1}`, reps:"20 сек"})) }
+    };
+
+    const languages = [
+        {code:"ru",name:"🇷🇺 Русский"},{code:"en",name:"🇬🇧 English"},{code:"es",name:"🇪🇸 Español"},
+        {code:"fr",name:"🇫🇷 Français"},{code:"de",name:"🇩🇪 Deutsch"},{code:"it",name:"🇮🇹 Italiano"},
+        {code:"pt",name:"🇵🇹 Português"},{code:"tr",name:"🇹🇷 Türkçe"},{code:"ar",name:"🇸🇦 العربية"},{code:"zh",name:"🇨🇳 中文"}
+    ];
+
+    const trans = {
+        ru: { workouts:"Тренировки", food:"Анализ еды", ai:"AI Шеф", profile:"Профиль", easy:"Лёгкий", medium:"Средний", hard:"Сложный", balance:"Баланс", topup:"Пополнить премиум", progress:"Прогресс", takePhoto:"📸 Сделать фото", ask:"Спросить AI шефа", schedule:"Расписание", leaderboard:"Лидеры", achievements:"Достижения", tips:"Совет дня", caloriesCalc:"Калькулятор калорий" },
+        en: { workouts:"Workouts", food:"Food scan", ai:"AI Chef", profile:"Profile", easy:"Easy", medium:"Medium", hard:"Hard", balance:"Balance", topup:"Upgrade premium", progress:"Progress", takePhoto:"📸 Take photo", ask:"Ask AI chef", schedule:"Schedule", leaderboard:"Leaderboard", achievements:"Achievements", tips:"Tip of the day", caloriesCalc:"Calorie calculator" }
+    };
+    const t = key => trans[lang]?.[key] || trans['en'][key] || key;
+
+    let selectedWorkout = null, selectedDiff = null;
+
+    function showToast(message) {
+        const existing = document.querySelector('.toast');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `<span class="premium-star">✨</span> ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+    }
+
+    function applyTheme() {
+        document.body.classList.remove('light', 'dark', 'gold');
+        document.body.classList.add(theme);
+        localStorage.setItem('theme', theme);
+    }
+
+    function toggleSchedule(day) {
+        schedule[day] = !schedule[day];
+        localStorage.setItem('schedule', JSON.stringify(schedule));
+        render();
+        if(schedule[day]) showToast(`✅ ${day.toUpperCase()} тренировка отмечена! +50 XP`);
+    }
+
+    function mainPage() {
+        const xpPercent = Math.floor((user.xp / user.nextLevelXp) * 100);
+        const days = ['mon','tue','wed','thu','fri','sat','sun'];
+        const dayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+        const completedCount = Object.values(schedule).filter(v=>v).length;
+        
+        return `
+            <div style="margin-bottom:28px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div class="glass-card" style="display:inline-block; padding:10px 18px; margin-bottom:12px;">
+                            <span class="premium-star">⚡</span> FitPULS
+                        </div>
+                        <h1 style="font-size:36px; margin-top:4px;"><span class="gold-text">Premium</span></h1>
+                        <p style="opacity:.6;">${user.name}</p>
+                    </div>
+                    <div class="glass-card" style="padding:12px 20px;">💎 Elite</div>
+                </div>
+            </div>
+            
+            <div class="glass-card" style="padding:24px; margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between;">
+                    <div><div style="opacity:.7;">Уровень</div><div style="font-size:42px; font-weight:800;">${user.level}</div></div>
+                    <div style="text-align:right;"><div>🔥 Серия</div><div style="font-size:34px; font-weight:800; color:#C9A82E;">${user.streak}</div></div>
+                </div>
+                <div style="margin-top:20px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>XP</span><span>${user.xp}/${user.nextLevelXp}</span></div>
+                    <div class="xp-bar"><div class="xp-fill" style="width:${xpPercent}%"></div></div>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="stat-card" onclick="showToast('🔥 Рекомендуемая норма 2200 ккал')"><span class="premium-star">🔥</span> Калории<div class="big-value">${user.caloriesToday}</div></div>
+                <div class="stat-card" onclick="showToast('💧 Норма 3 литра в день')"><span class="premium-star">💧</span> Вода<div class="big-value">${user.waterToday}л</div></div>
+                <div class="stat-card" onclick="showToast('😴 Здоровый сон 7-9 часов')"><span class="premium-star">😴</span> Сон<div class="big-value">${user.sleepHours}ч</div></div>
+                <div class="stat-card" onclick="showToast('🏋️ Целевой % жира: 15%')"><span class="premium-star">🏋️</span> Жир<div class="big-value">${user.bodyFat}%</div></div>
+            </div>
+            
+            <div class="glass-card" style="padding:20px; margin:20px 0;">
+                <h3>📅 ${t('schedule')} (${completedCount}/7)</h3>
+                <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-top:12px;">
+                    ${days.map((d,i)=>`<div class="schedule-item ${schedule[d] ? 'completed' : ''}" style="text-align:center; padding:10px;" onclick="toggleSchedule('${d}')">${dayNames[i]}<br>${schedule[d] ? '✅' : '⬜'}</div>`).join('')}
+                </div>
+            </div>
+            
+            <h2 style="margin:20px 0 14px;">🏆 ${t('achievements')}</h2>
+            <div class="horizontal-scroll" style="display:flex; gap:14px; overflow-x:auto;">
+                ${achievements.map(a=>`<div class="glass-card" style="min-width:160px; padding:16px; text-align:center;"><div style="font-size:28px;">${a.name.split(' ')[0]}</div><div style="font-size:13px; margin-top:8px;">${a.name}</div><div class="xp-bar" style="margin-top:10px;"><div class="xp-fill" style="width:${a.progress}%"></div></div><div style="font-size:11px; margin-top:6px;">${a.progress}%</div></div>`).join('')}
+            </div>
+            
+            <h2 style="margin:20px 0 14px;">💡 ${t('tips')}</h2>
+            <div class="glass-card" style="padding:18px;">
+                <span class="premium-star">🤖</span> Для сброса веса старайся дефицит 300-500 ккал в день. Пей воду за 20 минут до еды!
+            </div>
+            
+            <h2 style="margin:20px 0 14px;">📊 ${t('leaderboard')}</h2>
+            <div class="glass-card" style="padding:16px;">
+                <div class="leaderboard-item"><span>1. 🥇 Алексей</span><span>12450 XP</span></div>
+                <div class="leaderboard-item"><span>2. 🥈 ${user.name}</span><span>${user.xp} XP</span></div>
+                <div class="leaderboard-item"><span>3. 🥉 Мария</span><span>9870 XP</span></div>
+            </div>
+            
+            <div style="height:80px;"></div>
+        `;
+    }
+
+    function workoutsPage() {
+        if(!selectedWorkout) return `<h2>🏋️ Элитные программы</h2>${Object.keys(workoutPlans).map(k=>`<div class="workout-row" onclick="selectWorkoutType('${k}')"><div style="font-size:20px; font-weight:700;">${workoutPlans[k].title}</div><div>20 упражнений • 3 уровня</div></div>`).join('')}`;
+        if(selectedWorkout && !selectedDiff) return `<button class="btn-gold" style="margin-bottom:20px;" onclick="selectWorkoutType(null)">← Назад</button><h2>${workoutPlans[selectedWorkout].title}</h2><div style="display:flex; gap:12px; margin:20px 0;"><div class="glass-card" style="flex:1; text-align:center; padding:18px;" onclick="selectDiff('easy')"><span class="premium-star">🟢</span> ${t('easy')}</div><div class="glass-card" style="flex:1; text-align:center; padding:18px;" onclick="selectDiff('medium')"><span class="premium-star">🟡</span> ${t('medium')}</div><div class="glass-card" style="flex:1; text-align:center; padding:18px;" onclick="selectDiff('hard')"><span class="premium-star">🔴</span> ${t('hard')}</div></div>`;
+        const ex = workoutPlans[selectedWorkout][selectedDiff];
+        return `<button class="btn-gold" style="margin-bottom:20px;" onclick="selectDiff(null)">← Уровни</button><h2>${workoutPlans[selectedWorkout].title} • ${t(selectedDiff)}</h2><div style="margin:20px 0;">${ex.slice(0,20).map((e,i)=>`<div class="exercise-item"><span style="font-weight:800; width:35px;">${i+1}</span><span style="flex:1;">${e.name}</span><span style="color:#C9A82E;">${e.reps}</span></div>`).join('')}</div><button class="btn-gold" onclick="completeWorkout()"><span class="premium-star">🔥</span> Завершить +150 XP</button>`;
+    }
+
+    function foodPage() {
+        return `<h2><span class="premium-star">📸</span> ${t('food')} <span class="gold-text">AI calorie scan</span></h2><div class="glass-card" style="padding:24px; margin-top:20px;"><video id="foodCam" autoplay playsinline style="width:100%; border-radius:28px;"></video><canvas id="photoCanvas" style="display:none;"></canvas><button class="btn-gold" id="captureBtn" style="margin-top:20px;">${t('takePhoto')}</button><div id="calorieResult" class="glass-card" style="margin-top:20px; padding:16px;">🤖 ИИ распознает КБЖУ после фото</div></div>`;
+    }
+
+    function nutritionPage() {
+        return `<h2><span class="premium-star">🥗</span> ${t('ai')}</h2><div id="chatContainer" style="height:380px; overflow-y:auto; margin:20px 0;"><div class="chat-bubble">🤖 Привет! Я AI-шеф. Спроси рецепт, КБЖУ, дефицит калорий или баланс БЖУ.</div></div><div style="display:flex; gap:12px;"><input id="chatMsg" placeholder="${t('ask')}..." style="flex:1; background:#ffffff; border:1px solid #C9A82E; border-radius:60px; padding:14px; color:#1A1E2C;"><button id="sendChatMsg" class="btn-gold" style="width:auto; padding:12px 28px;">→</button></div>`;
+    }
+
+    function profilePage() {
+        return `<h2><span class="premium-star">👤</span> ${t('profile')}</h2>
+        <div class="glass-card" style="padding:20px; margin:20px 0;">
+            <p>💰 ${t('balance')}: <span class="gold-text">${user.balance} ₽</span></p>
+            <button class="btn-gold" onclick="topUpBalance()">💎 ${t('topup')} (Премиум 990₽)</button>
+        </div>
+        <div class="glass-card" style="padding:20px; margin-bottom:20px;">
+            <p>🎨 Тема оформления</p>
+            <div class="theme-selector">
+                <div class="theme-btn ${theme === 'light' ? 'active' : ''}" onclick="setTheme('light')">☀️ Светлая</div>
+                <div class="theme-btn ${theme === 'dark' ? 'active' : ''}" onclick="setTheme('dark')">🌙 Тёмная</div>
+                <div class="theme-btn ${theme === 'gold' ? 'active' : ''}" onclick="setTheme('gold')">✨ Золотая</div>
+            </div>
+        </div>
+        <div class="glass-card" style="padding:20px;">
+            <p>⚡ ${t('progress')}</p>
+            <div class="progress-gold"><div class="progress-fill-gold" style="width:${stats.weekProgress[6]}%"></div></div>
+            <label>Вес (кг): <input id="weightVal" type="number" value="${user.weight}" style="background:#ffffff; border-radius:40px; padding:8px; width:100%; margin-top:8px;"></label>
+            <label>Рост (см): <input id="heightVal" type="number" value="${user.height}" style="background:#ffffff; border-radius:40px; padding:8px; width:100%; margin-top:8px;"></label>
+            <label>Цель: 
+                <select id="goalVal" style="background:#ffffff; border-radius:40px; padding:8px; width:100%; margin-top:8px;">
+                    <option value="lose" ${user.goal === 'lose' ? 'selected' : ''}>🏃 Сбросить вес</option>
+                    <option value="maintain" ${user.goal === 'maintain' ? 'selected' : ''}>⚖️ Поддерживать форму</option>
+                    <option value="gain" ${user.goal === 'gain' ? 'selected' : ''}>💪 Набрать массу</option>
+                </select>
+            </label>
+            <button class="btn-gold" style="margin-top:20px;" onclick="updateProfileData()">💾 Обновить ИИ-план</button>
+            <div class="glass-card" style="margin-top:20px; background:#FEF9E6;">🤖 ИИ-план: дефицит 400 ккал, 4 тренировки/нед, +30% белка</div>
+        </div>`;
+    }
+
+    function completeWorkout() { 
+        user.xp += 150; 
+        stats.totalWorkouts++; 
+        stats.totalMins += 25; 
+        selectedWorkout=null; 
+        selectedDiff=null; 
+        if(user.xp>=user.nextLevelXp){ 
+            user.level++; 
+            user.xp -= user.nextLevelXp; 
+            user.nextLevelXp = Math.floor(user.nextLevelXp*1.2); 
+            showToast(`🎉 Новый уровень ${user.level}!`);
+        }
+        render(); 
+        showToast("💪 +150 XP"); 
+    }
+    
+    function topUpBalance() { 
+        user.balance += 990; 
+        render(); 
+        showToast("✨ Премиум доступ активирован ✨"); 
+    }
+    
+    function updateProfileData() { 
+        user.weight = document.getElementById('weightVal')?.value; 
+        user.height = document.getElementById('heightVal')?.value;
+        user.goal = document.getElementById('goalVal')?.value;
+        render(); 
+        showToast("AI-план обновлён"); 
+    }
+    
+    function setTheme(newTheme) {
+        theme = newTheme;
+        applyTheme();
+        render();
+    }
+
+    window.setPage = (p) => { localStorage.setItem('page',p); render(); };
+    window.selectWorkoutType = (t) => { selectedWorkout = t; selectedDiff = null; render(); };
+    window.selectDiff = (d) => { selectedDiff = d; render(); };
+    window.topUpBalance = topUpBalance;
+    window.updateProfileData = updateProfileData;
+    window.completeWorkout = completeWorkout;
+    window.toggleSchedule = toggleSchedule;
+    window.setTheme = setTheme;
+    window.showToast = showToast;
+    
+    window.showLangSelector = () => { 
+        document.getElementById('app').innerHTML = `<div>${languages.map(l=>`<div class="glass-card" style="margin:10px; padding:16px; text-align:center; cursor:pointer;" onclick="setLang('${l.code}')">${l.name}</div>`).join('')}<button class="btn-gold" style="margin-top:20px;" onclick="render()">← Главная</button></div>`; 
+    };
+    window.setLang = (c) => { lang=c; render(); };
+
+    function attachHandlers() {
+        const video = document.getElementById('foodCam');
+        if(video) navigator.mediaDevices.getUserMedia({ video: true }).then(s=>video.srcObject=s).catch(()=>{});
+        const btn = document.getElementById('captureBtn');
+        if(btn) btn.onclick = () => {
+            const v = document.getElementById('foodCam');
+            const canvas = document.getElementById('photoCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = v.videoWidth; canvas.height = v.videoHeight;
+            ctx.drawImage(v, 0, 0);
+            const resDiv = document.getElementById('calorieResult');
+            resDiv.innerHTML = "<span class='premium-star'>🧠</span> ИИ анализирует...";
+            setTimeout(() => {
+                const kcal = Math.floor(Math.random() * 450) + 180;
+                resDiv.innerHTML = `🍽 Распознано: блюдо<br>🔥 ${kcal} ккал<br>🥩 Б: ${Math.floor(kcal*0.15)}г | 🧈 Ж: ${Math.floor(k
